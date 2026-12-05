@@ -1,0 +1,509 @@
+(export 
+  (version "D")
+  (design
+    (source "wifi_ir_carvera_gen.py")
+    (date "12/01/2026 04:13 PM")
+    (tool "SKiDL (3.0.0)")
+    (sheet
+      (number 1)
+      (name "/")
+      (tstamps "/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "../wifi_ir_carvera_gen.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value "")))))
+  (components
+    (comp
+      (ref "C1")
+      (value "100uF_16V")
+      (description "Polarized capacitor")
+      (footprint "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm")
+      (fields
+        (field
+          (name "Description") "Polarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "sP_LqMD2Ma")
+        (field
+          (name "SKiDL Line") "wifi_ir_carvera_gen.py:186"))
+      (libsource
+        (lib "Device")
+        (part "C_Polarized"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "87bfc412-b16b-54ed-9f00-c730488d0bf0"))
+    (comp
+      (ref "C2")
+      (value "100nF")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "LhXL2V6eCV")
+        (field
+          (name "SKiDL Line") "wifi_ir_carvera_gen.py:197"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "693bc599-b5ad-5966-a587-2f89348fde4f"))
+    (comp
+      (ref "C3")
+      (value "100nF")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "IZXZe3JZCB")
+        (field
+          (name "SKiDL Line") "wifi_ir_carvera_gen.py:208"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "54ee189b-4569-5840-a602-d798b4c0f726"))
+    (comp
+      (ref "D1")
+      (value "IR_LED_5MM")
+      (description "Light emitting diode")
+      (footprint "LED_THT:LED_D5.0mm_IRBlack")
+      (fields
+        (field
+          (name "Description") "Light emitting diode")
+        (field
+          (name "Footprint") "LED_THT:LED_D5.0mm_IRBlack")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "JtsFdmBalc")
+        (field
+          (name "SKiDL Line") "wifi_ir_carvera_gen.py:149"))
+      (libsource
+        (lib "Device")
+        (part "LED"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "578d912a-f803-50e6-a6f6-563ed6841695"))
+    (comp
+      (ref "H1")
+      (value "M2.5_Mount")
+      (description "Mounting Hole without connection")
+      (footprint "MountingHole:MountingHole_2.7mm_M2.5")
+      (fields
+        (field
+          (name "Description") "Mounting Hole without connection")
+        (field
+          (name "Footprint") "MountingHole:MountingHole_2.7mm_M2.5")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "V2R5xrDMF2")
+        (field
+          (name "SKiDL Line") "wifi_ir_carvera_gen.py:222"))
+      (libsource
+        (lib "Mechanical")
+        (part "MountingHole"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "7952d8b5-0d94-534c-92fe-d1b208e03f35"))
+    (comp
+      (ref "H2")
+      (value "M2.5_Mount")
+      (description "Mounting Hole without connection")
+      (footprint "MountingHole:MountingHole_2.7mm_M2.5")
+      (fields
+        (field
+          (name "Description") "Mounting Hole without connection")
+        (field
+          (name "Footprint") "MountingHole:MountingHole_2.7mm_M2.5")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "luKv3nYrWo")
+        (field
+          (name "SKiDL Line") "wifi_ir_carvera_gen.py:222"))
+      (libsource
+        (lib "Mechanical")
+        (part "MountingHole"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "89098108-c02b-5f0e-8861-e02ceac971fc"))
+    (comp
+      (ref "H3")
+      (value "M2.5_Mount")
+      (description "Mounting Hole without connection")
+      (footprint "MountingHole:MountingHole_2.7mm_M2.5")
+      (fields
+        (field
+          (name "Description") "Mounting Hole without connection")
+        (field
+          (name "Footprint") "MountingHole:MountingHole_2.7mm_M2.5")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "WG31cS2WEh")
+        (field
+          (name "SKiDL Line") "wifi_ir_carvera_gen.py:222"))
+      (libsource
+        (lib "Mechanical")
+        (part "MountingHole"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "8c15b9a0-4154-5f7a-8d71-5b53141257bb"))
+    (comp
+      (ref "H4")
+      (value "M2.5_Mount")
+      (description "Mounting Hole without connection")
+      (footprint "MountingHole:MountingHole_2.7mm_M2.5")
+      (fields
+        (field
+          (name "Description") "Mounting Hole without connection")
+        (field
+          (name "Footprint") "MountingHole:MountingHole_2.7mm_M2.5")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "8SUxFaXxg_")
+        (field
+          (name "SKiDL Line") "wifi_ir_carvera_gen.py:222"))
+      (libsource
+        (lib "Mechanical")
+        (part "MountingHole"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "5375af75-f2ea-5db3-8368-ba5484c0e1b6"))
+    (comp
+      (ref "J_ESP_BOT")
+      (value "LOLIN_V3_LOWER")
+      (description "Generic connector, single row, 01x15, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "Connector_PinSocket_2.54mm:PinSocket_1x15_P2.54mm_Vertical")
+      (fields
+        (field
+          (name "Description") "Generic connector, single row, 01x15, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "Connector_PinSocket_2.54mm:PinSocket_1x15_P2.54mm_Vertical")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "f5jLA6W3Rp")
+        (field
+          (name "SKiDL Line") "wifi_ir_carvera_gen.py:89"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x15"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "eac38c80-93dd-59ae-b8c0-6abeeccfaf05"))
+    (comp
+      (ref "J_ESP_TOP")
+      (value "LOLIN_V3_UPPER")
+      (description "Generic connector, single row, 01x15, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "Connector_PinSocket_2.54mm:PinSocket_1x15_P2.54mm_Vertical")
+      (fields
+        (field
+          (name "Description") "Generic connector, single row, 01x15, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "Connector_PinSocket_2.54mm:PinSocket_1x15_P2.54mm_Vertical")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "37XvyoZAIL")
+        (field
+          (name "SKiDL Line") "wifi_ir_carvera_gen.py:82"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x15"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "20158b1f-1b1e-5382-8626-febfc03afc8c"))
+    (comp
+      (ref "J_PWR")
+      (value "EXT_5V_GND")
+      (description "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "Connector_Wire:SolderWire-1sqmm_1x02_P5.4mm_D1.4mm_OD2.7mm")
+      (fields
+        (field
+          (name "Description") "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "Connector_Wire:SolderWire-1sqmm_1x02_P5.4mm_D1.4mm_OD2.7mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "2RY5AFO_I1")
+        (field
+          (name "SKiDL Line") "wifi_ir_carvera_gen.py:124"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x02"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "ed09af09-1a4b-51da-8cc5-b1e5faaffea7"))
+    (comp
+      (ref "Q1")
+      (value "2N3904")
+      (description "0.2A Ic, 40V Vce, Small Signal NPN Transistor, TO-92")
+      (footprint "Package_TO_SOT_THT:TO-92_Inline_Wide")
+      (fields
+        (field
+          (name "Description") "0.2A Ic, 40V Vce, Small Signal NPN Transistor, TO-92")
+        (field
+          (name "Footprint") "Package_TO_SOT_THT:TO-92_Inline_Wide")
+        (field
+          (name "Datasheet") "https://www.onsemi.com/pub/Collateral/2N3903-D.PDF")
+        (field
+          (name "SKiDL Tag") "ENdOWJ92cg")
+        (field
+          (name "SKiDL Line") "wifi_ir_carvera_gen.py:160"))
+      (libsource
+        (lib "Transistor_BJT")
+        (part "2N3904"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "e89b6b1c-8b11-541b-aca9-323a37f56e1b"))
+    (comp
+      (ref "R1")
+      (value "33R_0.5W")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "vpPlfxvYSj")
+        (field
+          (name "SKiDL Line") "wifi_ir_carvera_gen.py:138"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "bd3f4be8-b6c0-5dbb-b6a2-cfeb2e8e4b45"))
+    (comp
+      (ref "R2")
+      (value "330R_0.25W")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "zkyWAjzgob")
+        (field
+          (name "SKiDL Line") "wifi_ir_carvera_gen.py:172"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "c0921d8c-cbdc-51ff-90c0-d42b42ad5dcb")))
+  (nets
+    (net
+      (code 1)
+      (name "+3V3")
+      (class "Default")
+      (node
+        (ref "C3")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J_ESP_TOP")
+        (pin "6")
+        (pintype "PASSIVE")))
+    (net
+      (code 2)
+      (name "+5V")
+      (class "Default")
+      (node
+        (ref "C1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C2")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J_ESP_BOT")
+        (pin "15")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J_PWR")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R1")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 3)
+      (name "GND")
+      (class "Default")
+      (node
+        (ref "C1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C2")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C3")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J_ESP_BOT")
+        (pin "10")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J_ESP_BOT")
+        (pin "14")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J_ESP_BOT")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J_ESP_TOP")
+        (pin "14")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J_ESP_TOP")
+        (pin "7")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J_PWR")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "Q1")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 4)
+      (name "GPIO5_D1")
+      (class "Default")
+      (node
+        (ref "J_ESP_TOP")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R2")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 5)
+      (name "IR_ANODE")
+      (class "Default")
+      (node
+        (ref "D1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R1")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 6)
+      (name "IR_CATHODE")
+      (class "Default")
+      (node
+        (ref "D1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "Q1")
+        (pin "3")
+        (pintype "PASSIVE")))
+    (net
+      (code 7)
+      (name "Q1_BASE")
+      (class "Default")
+      (node
+        (ref "Q1")
+        (pin "2")
+        (pintype "INPUT"))
+      (node
+        (ref "R2")
+        (pin "2")
+        (pintype "PASSIVE")))))

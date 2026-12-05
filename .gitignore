@@ -1,0 +1,38 @@
+# KiCad temporales, respaldos y cachés
+*-backups/
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*.kicad_pro-bak
+*.lck
+*.000
+*.bak
+*.bck
+fp-info-cache
+sym-lib-table~
+fp-lib-table~
+_autosave-*
+
+# Secretos y variables de entorno
+.env
+.env.*
+!.env.example
+secrets.yaml
+*.key
+*.pem
+
+# ESPHome y Python
+.esphome/
+.pio/
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

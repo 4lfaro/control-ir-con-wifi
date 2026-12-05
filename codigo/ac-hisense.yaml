@@ -1,0 +1,449 @@
+esphome:
+  name: ac-hisense
+  friendly_name: "AC Hisense"
+  devices:
+    - id: dev_tv
+      name: "TV TCL"
+      relation: via
+
+esp8266:
+  board: nodemcuv2
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [ whirlpool ]
+
+logger:
+
+api:
+  encryption:
+    key: "x="
+
+ota:
+  - platform: esphome
+    password: "x"
+
+wifi:
+  ssid: "x"
+  password: "x"
+
+remote_transmitter:
+  id: ir_tx
+  pin: GPIO5
+  carrier_duty_percent: 50%
+
+# Memoria unificada del estado activo del AC
+globals:
+  - id: quiet_on
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: eco_on
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: fan_level
+    type: int
+    restore_value: false
+    initial_value: '0'
+  - id: sleep_mode
+    type: int
+    restore_value: false
+    initial_value: '0'
+  - id: last_temp
+    type: int
+    restore_value: false
+    initial_value: '-1'
+  - id: last_mode
+    type: int
+    restore_value: false
+    initial_value: '-1'
+
+# 1. Termostato AC Hisense (delega el envio IR a enviar_hisense)
+climate:
+  - platform: whirlpool
+    id: ac_clima
+    name: "Aire Acondicionado"
+    transmitter_id: ir_tx
+    model: DG11J1-91
+    supports_cool: true
+    supports_heat: false
+    on_state:
+      - lambda: |-
+          float t = id(ac_clima).target_temperature;
+          int temp = std::isnan(t) ? 24 : (int) roundf(t);
+          int mode = (int) id(ac_clima).mode;
+
+          // Al arrancar: solo sincronizar memoria sin enviar IR
+          if (id(last_temp) == -1) {
+            id(last_temp) = temp;
+            id(last_mode) = mode;
+            return;
+          }
+
+          bool temp_changed = (temp != id(last_temp));
+          bool mode_changed = (mode != id(last_mode));
+          id(last_temp) = temp;
+          id(last_mode) = mode;
+
+          if (temp_changed) {
+            id(enviar_hisense)->execute(0x02, false, false, false);
+          } else if (mode_changed && mode != (int) climate::CLIMATE_MODE_OFF) {
+            id(enviar_hisense)->execute(0x06, false, false, false);
+          }
+
+# 2. Motores de transmision IR (Hisense 21 bytes + TCL RCA-38 24 bits)
+script:
+  - id: enviar_hisense
+    parameters:
+      cmd: int
+      power_toggle: bool
+      swing_toggle: bool
+      dimmer_toggle: bool
+    then:
+      - lambda: |-
+          uint8_t s[21] = {0};
+          s[0] = 0x83;
+          s[1] = 0x06;
+
+          uint8_t b2 = 0x00;
+          uint8_t b14 = 0x00;
+          uint8_t b17 = 0x00;
+
+          // Velocidad base del ventilador
+          if (id(fan_level) == 1)      { b2 = 0x03; b17 = 0x00; }
+          else if (id(fan_level) == 2) { b2 = 0x03; b17 = 0x40; }
+          else if (id(fan_level) == 3) { b2 = 0x02; b17 = 0x00; }
+          else if (id(fan_level) == 4) { b2 = 0x01; b17 = 0x40; }
+          else if (id(fan_level) == 5) { b2 = 0x01; b17 = 0x00; }
+
+          // Combinar modos especiales activos sin sobrescribirse entre si
+          if (id(quiet_on)) {
+            b2 = (b2 & 0xFC) | 0x03;
+            b17 = 0x00;
+            b14 |= 0x04;
+          }
+          if (id(eco_on)) {
+            b2 = (b2 & 0xFC) | 0x03;
+            b17 = 0x00;
+            b14 |= 0x20;
+          }
+          if (id(sleep_mode) > 0) {
+            b2 = (b2 & 0xFC) | 0x03 | 0x08;
+            b17 = 0x00;
+            if (id(sleep_mode) == 2)      b14 |= 0x40;
+            else if (id(sleep_mode) == 3) b14 |= 0x80;
+            else if (id(sleep_mode) == 4) b14 |= 0xC0;
+          }
+
+          // Toggles de un solo pulso
+          if (power_toggle) b2 |= 0x04;
+          if (swing_toggle) b2 |= 0x80;
+
+          // Temperatura (16-30 C) y modo actual del termostato
+          float t = id(ac_clima).target_temperature;
+          int temp = std::isnan(t) ? 24 : (int) roundf(t);
+          if (temp < 16) temp = 16;
+          if (temp > 30) temp = 30;
+
+          uint8_t mode_nibble = 0x02;
+          if (id(ac_clima).mode == climate::CLIMATE_MODE_HEAT_COOL ||
+              id(ac_clima).mode == climate::CLIMATE_MODE_AUTO) {
+            mode_nibble = 0x01;
+          } else if (id(ac_clima).mode == climate::CLIMATE_MODE_DRY) {
+            mode_nibble = 0x03;
+          } else if (id(ac_clima).mode == climate::CLIMATE_MODE_FAN_ONLY) {
+            mode_nibble = 0x04;
+          }
+
+          s[2]  = b2;
+          s[3]  = (uint8_t) (((temp - 16) << 4) | mode_nibble);
+          s[6]  = dimmer_toggle ? 0xA0 : 0x80;
+          s[8]  = swing_toggle ? 0x40 : 0x00;
+          s[14] = b14;
+          s[15] = (uint8_t) cmd;
+          s[17] = b17;
+          s[18] = 0x08;
+
+          // Checksum XOR seccion 1 (bytes 2..12)
+          uint8_t chk1 = 0;
+          for (int i = 2; i <= 12; i++) chk1 ^= s[i];
+          s[13] = chk1;
+
+          // Checksum XOR seccion 3 (bytes 14..19)
+          uint8_t chk2 = 0;
+          for (int i = 14; i <= 19; i++) chk2 ^= s[i];
+          s[20] = chk2;
+
+          auto call = id(ir_tx).transmit();
+          auto *data = call.get_data();
+          data->set_carrier_frequency(38000);
+          data->mark(9000);
+          data->space(4460);
+
+          auto send_bytes = [&](int start, int end) {
+            for (int i = start; i <= end; i++) {
+              for (int b = 0; b < 8; b++) {
+                data->mark(560);
+                data->space(((s[i] >> b) & 1) ? 1680 : 540);
+              }
+            }
+          };
+
+          send_bytes(0, 5);
+          data->mark(560);
+          data->space(7965);
+          send_bytes(6, 13);
+          data->mark(560);
+          data->space(7965);
+          send_bytes(14, 20);
+          data->mark(560);
+
+          call.perform();
+
+  - id: enviar_tcl
+    parameters:
+      cmd: int
+    then:
+      - lambda: |-
+          uint32_t code12 = 0xF00 | (cmd & 0xFF);
+          uint32_t frame24 = (code12 << 12) | ((~code12) & 0xFFF);
+
+          auto call = id(ir_tx).transmit();
+          auto *data = call.get_data();
+          data->set_carrier_frequency(38000);
+
+          for (int r = 0; r < 2; r++) {
+            data->mark(4000);
+            data->space(4000);
+            for (int b = 23; b >= 0; b--) {
+              data->mark(550);
+              data->space(((frame24 >> b) & 1) ? 1950 : 950);
+            }
+            data->mark(550);
+            if (r == 0) data->space(8200);
+          }
+
+          call.perform();
+
+# 3. Botones (AC Hisense + sub-dispositivo TV TCL)
+button:
+  # --- Controles AC Hisense ---
+  - platform: template
+    name: "Power (Encender - Apagar)"
+    icon: "mdi:power"
+    on_press:
+      - script.execute:
+          id: enviar_hisense
+          cmd: 0x01
+          power_toggle: true
+          swing_toggle: false
+          dimmer_toggle: false
+
+  - platform: template
+    name: "Swing Vertical"
+    icon: "mdi:arrow-up-down"
+    on_press:
+      - script.execute:
+          id: enviar_hisense
+          cmd: 0x07
+          power_toggle: false
+          swing_toggle: true
+          dimmer_toggle: false
+
+  - platform: template
+    name: "Dimmer (Luz Panel)"
+    icon: "mdi:lightbulb-outline"
+    on_press:
+      - script.execute:
+          id: enviar_hisense
+          cmd: 0x00
+          power_toggle: false
+          swing_toggle: false
+          dimmer_toggle: true
+
+  # --- Controles TV TCL (sub-dispositivo separado) ---
+  - platform: template
+    name: "Power"
+    device_id: dev_tv
+    icon: "mdi:television"
+    on_press:
+      - script.execute: { id: enviar_tcl, cmd: 0x2A }
+
+  - platform: template
+    name: "Configuración"
+    device_id: dev_tv
+    icon: "mdi:cog"
+    on_press:
+      - script.execute: { id: enviar_tcl, cmd: 0xCF }
+
+  - platform: template
+    name: "Silenciar"
+    device_id: dev_tv
+    icon: "mdi:volume-mute"
+    on_press:
+      - script.execute: { id: enviar_tcl, cmd: 0x3F }
+
+  - platform: template
+    name: "Izquierda"
+    device_id: dev_tv
+    icon: "mdi:chevron-left"
+    on_press:
+      - script.execute: { id: enviar_tcl, cmd: 0x56 }
+
+  - platform: template
+    name: "Derecha"
+    device_id: dev_tv
+    icon: "mdi:chevron-right"
+    on_press:
+      - script.execute: { id: enviar_tcl, cmd: 0x57 }
+
+  - platform: template
+    name: "Arriba"
+    device_id: dev_tv
+    icon: "mdi:chevron-up"
+    on_press:
+      - script.execute: { id: enviar_tcl, cmd: 0x59 }
+
+  - platform: template
+    name: "Abajo"
+    device_id: dev_tv
+    icon: "mdi:chevron-down"
+    on_press:
+      - script.execute: { id: enviar_tcl, cmd: 0x58 }
+
+  - platform: template
+    name: "OK"
+    device_id: dev_tv
+    icon: "mdi:check-circle-outline"
+    on_press:
+      - script.execute: { id: enviar_tcl, cmd: 0xF4 }
+
+  - platform: template
+    name: "Home"
+    device_id: dev_tv
+    icon: "mdi:home"
+    on_press:
+      - script.execute: { id: enviar_tcl, cmd: 0x08 }
+
+  - platform: template
+    name: "Volver"
+    device_id: dev_tv
+    icon: "mdi:arrow-left"
+    on_press:
+      - script.execute: { id: enviar_tcl, cmd: 0x27 }
+
+  - platform: template
+    name: "Subir Volumen"
+    device_id: dev_tv
+    icon: "mdi:volume-plus"
+    on_press:
+      - script.execute: { id: enviar_tcl, cmd: 0x2F }
+
+  - platform: template
+    name: "Bajar Volumen"
+    device_id: dev_tv
+    icon: "mdi:volume-minus"
+    on_press:
+      - script.execute: { id: enviar_tcl, cmd: 0x2E }
+
+  - platform: template
+    name: "Entradas HDMI"
+    device_id: dev_tv
+    icon: "mdi:hdmi-port"
+    on_press:
+      - script.execute: { id: enviar_tcl, cmd: 0xA3 }
+
+  - platform: template
+    name: "HDMI 1"
+    device_id: dev_tv
+    icon: "mdi:hdmi-port"
+    on_press:
+      - script.execute: { id: enviar_tcl, cmd: 0xB7 }
+
+# 4. Interruptores AC Hisense (sin disparo al arrancar)
+switch:
+  - platform: template
+    id: sw_quiet
+    name: "Modo Quiet"
+    icon: "mdi:volume-off"
+    optimistic: true
+    restore_mode: DISABLED
+    turn_on_action:
+      - lambda: 'id(quiet_on) = true;'
+      - script.execute:
+          id: enviar_hisense
+          cmd: 0x0B
+          power_toggle: false
+          swing_toggle: false
+          dimmer_toggle: false
+    turn_off_action:
+      - lambda: 'id(quiet_on) = false;'
+      - script.execute:
+          id: enviar_hisense
+          cmd: 0x0B
+          power_toggle: false
+          swing_toggle: false
+          dimmer_toggle: false
+
+  - platform: template
+    id: sw_economy
+    name: "Modo Economy"
+    icon: "mdi:leaf"
+    optimistic: true
+    restore_mode: DISABLED
+    turn_on_action:
+      - lambda: 'id(eco_on) = true;'
+      - script.execute:
+          id: enviar_hisense
+          cmd: 0x0C
+          power_toggle: false
+          swing_toggle: false
+          dimmer_toggle: false
+    turn_off_action:
+      - lambda: 'id(eco_on) = false;'
+      - script.execute:
+          id: enviar_hisense
+          cmd: 0x0C
+          power_toggle: false
+          swing_toggle: false
+          dimmer_toggle: false
+
+# 5. Selectores AC Hisense
+select:
+  - platform: template
+    name: "Velocidad Ventilador"
+    icon: "mdi:fan"
+    optimistic: true
+    options: ["Auto", "1 - Baja", "2 - Media-Baja", "3 - Media", "4 - Media-Alta", "5 - Alta"]
+    initial_option: "Auto"
+    set_action:
+      - lambda: |-
+          if (id(quiet_on)) {
+            id(quiet_on) = false;
+            id(sw_quiet).publish_state(false);
+          }
+          if (x == "Auto")                id(fan_level) = 0;
+          else if (x == "1 - Baja")       id(fan_level) = 1;
+          else if (x == "2 - Media-Baja") id(fan_level) = 2;
+          else if (x == "3 - Media")      id(fan_level) = 3;
+          else if (x == "4 - Media-Alta") id(fan_level) = 4;
+          else if (x == "5 - Alta")       id(fan_level) = 5;
+          id(enviar_hisense)->execute(0x11, false, false, false);
+
+  - platform: template
+    name: "Modo Sleep"
+    icon: "mdi:weather-night"
+    optimistic: true
+    options: ["Off", "Sleep 1", "Sleep 2", "Sleep 3", "Sleep 4"]
+    initial_option: "Off"
+    set_action:
+      - lambda: |-
+          if (x == "Off")          id(sleep_mode) = 0;
+          else if (x == "Sleep 1") id(sleep_mode) = 1;
+          else if (x == "Sleep 2") id(sleep_mode) = 2;
+          else if (x == "Sleep 3") id(sleep_mode) = 3;
+          else if (x == "Sleep 4") id(sleep_mode) = 4;
+          id(enviar_hisense)->execute(0x03, false, false, false);
